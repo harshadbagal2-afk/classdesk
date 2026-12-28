@@ -27,8 +27,8 @@ class AppConfig {
     return uri.replace(path: '/hubs/classdesk', query: null, fragment: null).toString();
   }
 
-  static const Duration connectTimeout = Duration(seconds: 15);
-  static const Duration receiveTimeout = Duration(seconds: 25);
+  static const Duration connectTimeout = Duration(seconds: 45);
+  static const Duration receiveTimeout = Duration(seconds: 60);
 
   /// Public school demo hint shown ONLY in debug builds on the login screen.
   static bool get showDemoAccounts => kDebugMode;
