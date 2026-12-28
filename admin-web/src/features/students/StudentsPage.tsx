@@ -7,7 +7,7 @@ import { useAcademicYear, useAuth, useTerms, useToast } from '../../app/provider
 import {
   Avatar, Badge, Button, Card, EmptyState, ErrorState, Field, Input, Modal, PageHeader, Select, Spinner, StatusBadge,
 } from '../../components/ui';
-import { apiRequest, ApiClientError, downloadFile, ensureAccessToken } from '../../lib/api';
+import { apiRequest, apiUrl, ApiClientError, downloadFile, ensureAccessToken } from '../../lib/api';
 import { fmtDate } from '../../lib/format';
 import { tr } from '../../lib/i18n';
 import { translateServerMessage } from '../../lib/serverMessages';
@@ -440,7 +440,7 @@ function StudentDetailModal({ studentId, canEdit, onClose }: { studentId: string
     if (!detailQ.data?.hasPhoto) { setPhotoUrl(null); return; }
     (async () => {
       const token = await ensureAccessToken();
-      const res = await fetch(`/api/v1/students/${studentId}/photo?t=${Date.now()}`, {
+      const res = await fetch(apiUrl(`/students/${studentId}/photo?t=${Date.now()}`), {
         headers: token ? { Authorization: `Bearer ${token}` } : undefined,
       });
       if (res.ok && active) {

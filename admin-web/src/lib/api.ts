@@ -6,6 +6,22 @@ const REFRESH_KEY = 'classdesk_refresh_token';
 const USER_KEY = 'classdesk_user_hint';
 const TENANT_ID_KEY = 'cd_impersonated_tenant_id';
 
+/**
+ * Resolves the REST API base URL.
+ * - Local Vite dev: falls back to `/api/v1` (proxied by vite.config.ts to localhost:5000).
+ * - Vercel / production: reads `VITE_API_BASE_URL` (accepts either `https://api.example.com` or `https://api.example.com/api/v1`).
+ */
+export const API_BASE_URL: string = (() => {
+  const raw = (import.meta.env.VITE_API_BASE_URL as string | undefined)?.trim();
+  if (!raw) return '/api/v1';
+  const clean = raw.replace(/\/+$/, '');
+  return clean.endsWith('/api/v1') ? clean : `${clean}/api/v1`;
+})();
+
+export function apiUrl(path: string): string {
+  return `${API_BASE_URL}${path.startsWith('/') ? path : `/${path}`}`;
+}
+
 let accessToken: string | null = null;
 let refreshPromise: Promise<string | null> | null = null;
 let onUnauthorized: (() => void) | null = null;
@@ -126,7 +142,7 @@ async function tryRefreshToken(): Promise<string | null> {
   if (!refreshPromise) {
     refreshPromise = (async () => {
       try {
-        const res = await fetch('/api/v1/auth/refresh', {
+        const res = await fetch(apiUrl('/auth/refresh'), {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ refreshToken: refresh, deviceInfo: 'admin-web' }),
@@ -178,7 +194,7 @@ export async function apiRequest<T>(
 
   let res: Response;
   try {
-    res = await fetch(`/api/v1${path}`, {
+    res = await fetch(apiUrl(path), {
       ...rest,
       headers: reqHeaders,
       body,
@@ -225,7 +241,7 @@ export async function uploadWithProgress<T>(
   const send = (bearer: string | null) =>
     new Promise<{ status: number; text: string }>((resolve, reject) => {
       const xhr = new XMLHttpRequest();
-      xhr.open('POST', `/api/v1${path}`);
+      xhr.open('POST', apiUrl(path));
       if (bearer) xhr.setRequestHeader('Authorization', `Bearer ${bearer}`);
       const tenant = getImpersonatedTenantId();
       if (tenant && !path.startsWith('/super-admin') && !path.startsWith('/auth/')) xhr.setRequestHeader('X-Tenant-Id', tenant);
@@ -275,7 +291,7 @@ export async function downloadFile(path: string, fallbackFileName: string) {
   }
   let res: Response;
   try {
-    res = await fetch(`/api/v1${path}`, {
+    res = await fetch(apiUrl(path), {
       headers: Object.keys(headers).length ? headers : undefined,
     });
   } catch {

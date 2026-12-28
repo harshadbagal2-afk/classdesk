@@ -36,7 +36,7 @@ import {
   Spinner,
   Switch,
 } from '../../components/ui';
-import { apiRequest, uploadWithProgress } from '../../lib/api';
+import { apiRequest, apiUrl, uploadWithProgress } from '../../lib/api';
 import { fmtDate } from '../../lib/format';
 import { useFamily } from '../family/family';
 import { tr } from '../../lib/i18n';
@@ -133,7 +133,7 @@ function matchesFilter(m: StudyMaterialItem, f: Filter): boolean {
 /** Start a download from a signed link (the server sends it as an attachment, so the page stays). */
 function startDownload(path: string) {
   const a = document.createElement('a');
-  a.href = `/api/v1${path}`;
+  a.href = apiUrl(path);
   a.rel = 'noopener';
   document.body.appendChild(a);
   a.click();
@@ -427,7 +427,7 @@ function MaterialViewer({ material: m, onClose }: { material: StudyMaterialItem;
     retry: 1,
   });
   const access = accessQ.data;
-  const src = access ? `/api/v1${access.streamPath}` : '';
+  const src = access ? apiUrl(access.streamPath) : '';
 
   // Plain files can't be shown in the browser: start the download straight away.
   const autoDownloaded = useRef(false);

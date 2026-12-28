@@ -10,7 +10,7 @@ import {
 import { useTerms } from '../../app/providers';
 import { BrandMark } from '../../components/Brand';
 import { Badge, Button, Card, Modal, Skeleton, inputClass } from '../../components/ui';
-import { ensureAccessToken, getImpersonatedTenantId } from '../../lib/api';
+import { apiUrl, ensureAccessToken, getImpersonatedTenantId } from '../../lib/api';
 import { tr } from '../../lib/i18n';
 import { AnimatedNumber, delayStyle, useReducedMotion } from '../../lib/motion';
 import { fmtClock, fmtNum, hasAnswer, isChoiceQuestion, marksText, optionText, questionHint, questionTypeLabel } from './examHelpers';
@@ -357,7 +357,7 @@ function QuestionImage({ attachmentId }: { attachmentId: string }) {
         if (token) headers.Authorization = `Bearer ${token}`;
         const tenant = getImpersonatedTenantId();
         if (tenant) headers['X-Tenant-Id'] = tenant;
-        const res = await fetch(`/api/v1/homework/attachments/${attachmentId}`, { headers });
+        const res = await fetch(apiUrl(`/homework/attachments/${attachmentId}`), { headers });
         if (!res.ok) throw new Error(String(res.status));
         const url = URL.createObjectURL(await res.blob());
         imageCache.set(attachmentId, url);

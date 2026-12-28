@@ -101,15 +101,34 @@ builder.Services
 
 builder.Services.AddAuthorization(Policies.Register);
 
-// CORS
-var allowedOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>()
+// CORS (supports Cors:AllowedOrigins array, comma-separated CORS_ALLOWED_ORIGINS env var, and optional *.vercel.app origins)
+var configuredOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>()
     ?? ["http://localhost:5173", "http://localhost:3000"];
+var envOrigins = (builder.Configuration["CORS_ALLOWED_ORIGINS"] ?? string.Empty)
+    .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+var allowedOrigins = configuredOrigins
+    .Concat(envOrigins)
+    .Select(o => o.TrimEnd('/'))
+    .Distinct(StringComparer.OrdinalIgnoreCase)
+    .ToHashSet(StringComparer.OrdinalIgnoreCase);
+var allowVercelOrigins = builder.Configuration.GetValue("Cors:AllowVercelOrigins", false);
 
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("ClassDeskCors", policy =>
     {
-        policy.WithOrigins(allowedOrigins)
+        policy.SetIsOriginAllowed(origin =>
+            {
+                var clean = origin.TrimEnd('/');
+                if (allowedOrigins.Contains(clean)) return true;
+                if (allowVercelOrigins && Uri.TryCreate(clean, UriKind.Absolute, out var uri) &&
+                    uri.Scheme.Equals("https", StringComparison.OrdinalIgnoreCase) &&
+                    uri.Host.EndsWith(".vercel.app", StringComparison.OrdinalIgnoreCase))
+                {
+                    return true;
+                }
+                return false;
+            })
             .AllowAnyHeader()
             .AllowAnyMethod()
             .AllowCredentials();

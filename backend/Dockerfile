@@ -14,6 +14,7 @@ FROM mcr.microsoft.com/dotnet/aspnet:11.0 AS runtime
 WORKDIR /app
 RUN mkdir -p /app/uploads /app/data
 COPY --from=build /app/publish .
-ENV ASPNETCORE_URLS=http://+:8080
+ENV PORT=8080
 EXPOSE 8080
-ENTRYPOINT ["dotnet", "ClassDesk.Api.dll"]
+# Honors dynamic PORT injected by Render, Koyeb, Railway, Fly.io, or local Docker.
+ENTRYPOINT ["sh", "-c", "ASPNETCORE_URLS=http://+:${PORT:-8080} dotnet ClassDesk.Api.dll"]
