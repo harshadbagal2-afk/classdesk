@@ -1,0 +1,18 @@
+{
+  "hi": {
+    "This page needs a reload": "इस पेज को दोबारा लोड करना होगा",
+    "This page couldn’t load": "यह पेज लोड नहीं हो सका",
+    "ClassDesk may have been updated, or the connection dropped for a moment. Reload to continue. Your saved work is safe.": "हो सकता है ClassDesk अपडेट हुआ हो, या कुछ देर के लिए इंटरनेट कनेक्शन टूट गया हो। आगे बढ़ने के लिए पेज दोबारा लोड करें। आपका सहेजा हुआ काम सुरक्षित है।",
+    "Something went wrong while showing this page. Reloading usually fixes it. Your saved work is safe.": "यह पेज दिखाते समय कुछ गड़बड़ हो गई। पेज दोबारा लोड करने से आमतौर पर यह ठीक हो जाता है। आपका सहेजा हुआ काम सुरक्षित है।",
+    "Reload page": "पेज दोबारा लोड करें",
+    "Go to home page": "होम पेज पर जाएँ"
+  },
+  "mr": {
+    "This page needs a reload": "हे पेज पुन्हा लोड करावे लागेल",
+    "This page couldn’t load": "हे पेज लोड होऊ शकले नाही",
+    "ClassDesk may have been updated, or the connection dropped for a moment. Reload to continue. Your saved work is safe.": "कदाचित ClassDesk अपडेट झाले असेल, किंवा काही क्षणांसाठी इंटरनेट कनेक्शन तुटले असेल. पुढे जाण्यासाठी पेज पुन्हा लोड करा. तुमचे जतन केलेले काम सुरक्षित आहे.",
+    "Something went wrong while showing this page. Reloading usually fixes it. Your saved work is safe.": "हे पेज दाखवताना काहीतरी चूक झाली. पेज पुन्हा लोड केल्यावर हे सहसा ठीक होते. तुमचे जतन केलेले काम सुरक्षित आहे.",
+    "Reload page": "पेज पुन्हा लोड करा",
+    "Go to home page": "होम पेजवर जा"
+  }
+}

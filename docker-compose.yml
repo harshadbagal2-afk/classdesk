@@ -1,0 +1,47 @@
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: classdesk-backend
+    ports:
+      - "5000:8080"
+    env_file:
+      - .env
+    volumes:
+      - classdesk_uploads:/app/uploads
+      - classdesk_data:/app/data
+    restart: unless-stopped
+
+  # Uncomment once your final production database engine is selected:
+  #
+  # postgres:
+  #   image: postgres:17-alpine
+  #   container_name: classdesk-postgres
+  #   environment:
+  #     POSTGRES_DB: classdesk
+  #     POSTGRES_USER: classdesk
+  #     POSTGRES_PASSWORD: change_me
+  #   ports:
+  #     - "5432:5432"
+  #   volumes:
+  #     - classdesk_pgdata:/var/lib/postgresql/data
+  #   restart: unless-stopped
+  #
+  # sqlserver:
+  #   image: mcr.microsoft.com/mssql/server:2022-latest
+  #   environment:
+  #     ACCEPT_EULA: "Y"
+  #     MSSQL_SA_PASSWORD: Change_Me_Strong1!
+  #   ports:
+  #     - "1433:1433"
+  #
+  # admin-web (enabled in Phase 2):
+  #   build: ./admin-web
+  #   ports:
+  #     - "5173:80"
+
+volumes:
+  classdesk_uploads:
+  classdesk_data:
+  # classdesk_pgdata:

@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/ClassDesk.Api/ClassDesk.Api.csproj" />
+    <Project Path="src/ClassDesk.Application/ClassDesk.Application.csproj" />
+    <Project Path="src/ClassDesk.Domain/ClassDesk.Domain.csproj" />
+    <Project Path="src/ClassDesk.Infrastructure/ClassDesk.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/ClassDesk.IntegrationTests/ClassDesk.IntegrationTests.csproj" />
+    <Project Path="tests/ClassDesk.UnitTests/ClassDesk.UnitTests.csproj" />
+  </Folder>
+</Solution>

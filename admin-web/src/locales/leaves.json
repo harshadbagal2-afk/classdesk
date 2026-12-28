@@ -1,0 +1,32 @@
+{
+  "hi": {
+    "Leave approved — attendance marked as leave.": "अवकाश स्वीकृत — उपस्थिति में अवकाश दर्ज कर दिया गया।",
+    "Leave request rejected.": "अवकाश आवेदन अस्वीकार कर दिया गया।",
+    "Approving a request marks the student as on leave in attendance automatically.": "आवेदन स्वीकार करने पर उपस्थिति में छात्र का अवकाश अपने-आप दर्ज हो जाता है।",
+    "All requests": "सभी आवेदन",
+    "No leave requests": "कोई अवकाश आवेदन नहीं",
+    "Requests from students and parents will appear here for approval.": "छात्रों और अभिभावकों के आवेदन स्वीकृति के लिए यहाँ दिखेंगे।",
+    "{n} request waiting for review": "{n} आवेदन समीक्षा के लिए बाकी है",
+    "{n} requests waiting for review": "{n} आवेदन समीक्षा के लिए बाकी हैं",
+    "{n} day": "{n} दिन",
+    "{n} days": "{n} दिन",
+    "Requested by {name}": "{name} द्वारा अनुरोधित",
+    "reviewed by {name}": "{name} द्वारा समीक्षा",
+    "Cancelled": "रद्द"
+  },
+  "mr": {
+    "Leave approved — attendance marked as leave.": "रजा मंजूर — हजेरीत रजा नोंदवली.",
+    "Leave request rejected.": "रजेचा अर्ज नाकारला.",
+    "Approving a request marks the student as on leave in attendance automatically.": "अर्ज मंजूर केल्यावर हजेरीत विद्यार्थ्याची रजा आपोआप नोंदवली जाते.",
+    "All requests": "सर्व अर्ज",
+    "No leave requests": "रजेचे अर्ज नाहीत",
+    "Requests from students and parents will appear here for approval.": "विद्यार्थी आणि पालकांचे अर्ज मंजुरीसाठी येथे दिसतील.",
+    "{n} request waiting for review": "{n} अर्ज तपासणीसाठी बाकी आहे",
+    "{n} requests waiting for review": "{n} अर्ज तपासणीसाठी बाकी आहेत",
+    "{n} day": "{n} दिवस",
+    "{n} days": "{n} दिवस",
+    "Requested by {name}": "{name} यांनी विनंती केली",
+    "reviewed by {name}": "{name} यांनी तपासले",
+    "Cancelled": "रद्द"
+  }
+}

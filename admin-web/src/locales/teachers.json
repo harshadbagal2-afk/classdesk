@@ -1,0 +1,40 @@
+{
+  "hi": {
+    "{Teacher} status updated.": "{Teacher} की स्थिति अपडेट की गई।",
+    "{Teacher} accounts, {classTeacher} roles and subject load.": "{Teacher} खाते, {classTeacher} की ज़िम्मेदारी और विषयों का भार।",
+    "Add {teacher}": "{teacher} जोड़ें",
+    "Search name, employee code, email or phone": "नाम, कर्मचारी कोड, ईमेल या फ़ोन से खोजें",
+    "All statuses": "सभी स्थितियाँ",
+    "No {teachers} found": "कोई {teachers} नहीं मिले",
+    "Add your first {teacher} account to assign {classes}, subjects, and timetables.": "{classes}, विषय और समय-सारणी देने के लिए अपना पहला {teacher} खाता जोड़ें।",
+    "Employee code": "कर्मचारी कोड",
+    "Qualification": "योग्यता",
+    "{ClassTeacher} of": "{ClassTeacher} के रूप में",
+    "{Teacher} updated.": "{Teacher} की जानकारी अपडेट की गई।",
+    "{Teacher} created.": "{Teacher} खाता बनाया गया।",
+    "Edit {teacher}": "{teacher} संपादित करें",
+    "Code: {code}": "कोड: {code}",
+    "Temporary password: {password} (they set their own at first sign-in).": "अस्थायी पासवर्ड: {password} (पहली बार साइन इन करने पर वे अपना पासवर्ड बना लेंगे)।",
+    "Optional — auto-generated if empty": "वैकल्पिक — खाली छोड़ने पर अपने-आप बनेगा",
+    "Joined on": "जॉइन करने की तारीख"
+  },
+  "mr": {
+    "{Teacher} status updated.": "{Teacher} यांची स्थिती अपडेट केली.",
+    "{Teacher} accounts, {classTeacher} roles and subject load.": "{Teacher} खाती, {classTeacher} जबाबदारी आणि विषयांचा भार.",
+    "Add {teacher}": "{teacher} जोडा",
+    "Search name, employee code, email or phone": "नाव, कर्मचारी कोड, ईमेल किंवा फोनने शोधा",
+    "All statuses": "सर्व स्थिती",
+    "No {teachers} found": "{teachers} सापडले नाहीत",
+    "Add your first {teacher} account to assign {classes}, subjects, and timetables.": "{classes}, विषय आणि वेळापत्रक देण्यासाठी पहिले {teacher} खाते जोडा.",
+    "Employee code": "कर्मचारी कोड",
+    "Qualification": "पात्रता",
+    "{ClassTeacher} of": "{ClassTeacher} म्हणून",
+    "{Teacher} updated.": "{Teacher} यांची माहिती अपडेट केली.",
+    "{Teacher} created.": "{Teacher} खाते तयार केले.",
+    "Edit {teacher}": "{teacher} संपादित करा",
+    "Code: {code}": "कोड: {code}",
+    "Temporary password: {password} (they set their own at first sign-in).": "तात्पुरता पासवर्ड: {password} (पहिल्यांदा साइन इन करताना ते स्वतःचा पासवर्ड ठेवतील).",
+    "Optional — auto-generated if empty": "ऐच्छिक — रिकामे ठेवल्यास आपोआप तयार होईल",
+    "Joined on": "रुजू होण्याची तारीख"
+  }
+}

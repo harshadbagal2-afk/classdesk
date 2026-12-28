@@ -1,0 +1,1117 @@
+@import "tailwindcss";
+
+/* Never scan build output — stale classes from old bundles would leak into the CSS. */
+@source not "../dist";
+/* Build/check scripts aren't UI (a "[file:line]" comment there was turning into a bogus CSS rule). */
+@source not "../scripts";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Screen-height breakpoints, mobile-first like sm/md/lg. Wide-but-short laptop screens (1366×768,
+   1536×864) leave only ~650–730 px for the page. `roomy:` applies from 640 px of height, `tall:` from 800 px. */
+@custom-variant roomy (@media (min-height: 640px));
+@custom-variant tall (@media (min-height: 800px));
+
+/* =============================================================================
+   ClassDesk design tokens
+   One palette shared with the Flutter app (mobile-app/lib/app/theme.dart).
+   Overriding Tailwind's slate / indigo / violet scales retunes every existing
+   utility class across the app without touching individual pages.
+   ========================================================================== */
+@theme {
+  --font-sans: "Inter", "Noto Sans Devanagari", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Manrope", "Inter", "Noto Sans Devanagari", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Instrument Serif", ui-serif, Georgia, "Times New Roman", serif;
+
+  /* Ink — low-chroma, cool neutral (replaces the bluer default slate) */
+  --color-slate-50: #f9fafb;
+  --color-slate-100: #f3f4f7;
+  --color-slate-200: #e4e7eb;
+  --color-slate-300: #d0d4dc;
+  --color-slate-400: #9ba1ac;
+  --color-slate-500: #6c737f;
+  --color-slate-600: #4e5460;
+  --color-slate-700: #3b404b;
+  --color-slate-800: #242931;
+  --color-slate-900: #14181f;
+  --color-slate-950: #080a0f;
+
+  /* Royal Iris — primary brand (replaces the stock electric indigo) */
+  --color-indigo-50: #f1f4fd;
+  --color-indigo-100: #e4eafc;
+  --color-indigo-200: #cdd7fa;
+  --color-indigo-300: #aabbf7;
+  --color-indigo-400: #7e95f5;
+  --color-indigo-500: #5a70f5;
+  --color-indigo-600: #4453e2;
+  --color-indigo-700: #3843c4;
+  --color-indigo-800: #2f379a;
+  --color-indigo-900: #272e73;
+  --color-indigo-950: #181b45;
+
+  /* Violet — tonal companion pulled toward the brand so gradients stay calm */
+  --color-violet-50: #f4f3fd;
+  --color-violet-100: #ebeafd;
+  --color-violet-200: #d9d7fb;
+  --color-violet-300: #bdb9f8;
+  --color-violet-400: #998ffb;
+  --color-violet-500: #7d68f0;
+  --color-violet-600: #694edb;
+  --color-violet-700: #593fbf;
+  --color-violet-800: #483298;
+  --color-violet-900: #3a2a75;
+  --color-violet-950: #231948;
+
+  /* Elevation — soft, layered, ink-tinted */
+  --shadow-2xs: 0 1px 0 0 rgb(16 24 40 / 0.04);
+  --shadow-xs: 0 1px 2px 0 rgb(16 24 40 / 0.05);
+  --shadow-sm: 0 1px 2px 0 rgb(16 24 40 / 0.05), 0 1px 3px 0 rgb(16 24 40 / 0.05);
+  --shadow-md: 0 2px 4px -1px rgb(16 24 40 / 0.05), 0 6px 14px -4px rgb(16 24 40 / 0.09);
+  --shadow-lg: 0 4px 8px -2px rgb(16 24 40 / 0.05), 0 14px 28px -6px rgb(16 24 40 / 0.12);
+  --shadow-xl: 0 8px 16px -4px rgb(16 24 40 / 0.06), 0 24px 48px -12px rgb(16 24 40 / 0.18);
+  --shadow-2xl: 0 32px 64px -16px rgb(16 24 40 / 0.3);
+
+  --ease-premium: cubic-bezier(0.22, 1, 0.36, 1);
+  /* Tiny overshoot for things that "pop" (badges, toggles, icons) */
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  /* Symmetric ease for looping / back-and-forth motion */
+  --ease-soft: cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+/* Semantic surface tokens — switch automatically in dark mode.
+   Use as bg-canvas, bg-surface, bg-surface-2, border-line, border-line-strong. */
+@theme inline {
+  --color-canvas: var(--cd-canvas);
+  --color-surface: var(--cd-surface);
+  --color-surface-2: var(--cd-surface-2);
+  --color-line: var(--cd-line);
+  --color-line-strong: var(--cd-line-strong);
+}
+
+@layer base {
+  :root {
+    --cd-canvas: #f6f7f9;
+    --cd-surface: #ffffff;
+    --cd-surface-2: #f9fafb;
+    --cd-line: #e6e8ec;
+    --cd-line-strong: #d0d4dc;
+
+    --cd-shadow-card: 0 1px 2px rgb(16 24 40 / 0.04), 0 1px 3px rgb(16 24 40 / 0.03);
+    --cd-shadow-card-hover: 0 2px 4px -1px rgb(16 24 40 / 0.04), 0 14px 28px -10px rgb(16 24 40 / 0.14);
+    --cd-shadow-btn: inset 0 1px 0 rgb(255 255 255 / 0.16), 0 1px 2px rgb(24 27 69 / 0.24), 0 4px 12px -3px rgb(68 83 226 / 0.38);
+    --cd-shadow-btn-hover: inset 0 1px 0 rgb(255 255 255 / 0.2), 0 1px 2px rgb(24 27 69 / 0.24), 0 8px 22px -6px rgb(68 83 226 / 0.55);
+    --cd-shadow-pop: 0 0 0 1px rgb(16 24 40 / 0.04), 0 4px 8px -2px rgb(16 24 40 / 0.06), 0 18px 36px -10px rgb(16 24 40 / 0.18);
+  }
+
+  .dark {
+    color-scheme: dark;
+    --cd-canvas: #0b0d11;
+    --cd-surface: #14161b;
+    --cd-surface-2: #1b1e24;
+    --cd-line: rgb(255 255 255 / 0.07);
+    --cd-line-strong: rgb(255 255 255 / 0.13);
+
+    --cd-shadow-card: inset 0 1px 0 rgb(255 255 255 / 0.03), 0 1px 2px rgb(0 0 0 / 0.35);
+    --cd-shadow-card-hover: inset 0 1px 0 rgb(255 255 255 / 0.05), 0 16px 32px -12px rgb(0 0 0 / 0.75);
+    --cd-shadow-btn: inset 0 1px 0 rgb(255 255 255 / 0.18), 0 1px 2px rgb(0 0 0 / 0.4), 0 6px 18px -6px rgb(90 112 245 / 0.55);
+    --cd-shadow-btn-hover: inset 0 1px 0 rgb(255 255 255 / 0.22), 0 1px 2px rgb(0 0 0 / 0.4), 0 10px 28px -8px rgb(90 112 245 / 0.75);
+    --cd-shadow-pop: 0 0 0 1px rgb(255 255 255 / 0.07), 0 20px 44px -12px rgb(0 0 0 / 0.75);
+  }
+
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    font-feature-settings: "cv11", "ss01";
+  }
+
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+
+  body {
+    background-color: var(--cd-canvas);
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
+  }
+
+  ::selection {
+    background-color: rgb(90 112 245 / 0.22);
+  }
+
+  a:focus-visible,
+  button:focus-visible,
+  [role="button"]:focus-visible,
+  summary:focus-visible {
+    outline: 2px solid var(--color-indigo-500);
+    outline-offset: 2px;
+  }
+
+  /* Consistent, quiet table headers across every module */
+  table thead th {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--color-slate-500);
+    white-space: nowrap;
+  }
+
+  table td {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .dark table thead th {
+    color: var(--color-slate-400);
+  }
+
+  table tbody tr {
+    transition: background-color 140ms ease;
+  }
+
+  input[type="checkbox"],
+  input[type="radio"],
+  input[type="range"] {
+    accent-color: var(--color-indigo-600);
+  }
+
+  input[type="checkbox"] {
+    width: 1rem;
+    height: 1rem;
+    cursor: pointer;
+  }
+
+  .dark select option {
+    background-color: var(--cd-surface);
+    color: var(--color-slate-100);
+  }
+
+  input[type="file"] {
+    font-size: 12.5px;
+    color: var(--color-slate-500);
+  }
+
+  input[type="file"]::file-selector-button {
+    margin-right: 0.75rem;
+    border: 0;
+    border-radius: 0.5rem;
+    padding: 0.3rem 0.7rem;
+    background: var(--color-indigo-50);
+    color: var(--color-indigo-700);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .dark input[type="file"]::file-selector-button {
+    background: rgb(90 112 245 / 0.15);
+    color: var(--color-indigo-300);
+  }
+
+  /* Thin, neutral scrollbars */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: rgb(155 161 172 / 0.45) transparent;
+  }
+
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: rgb(155 161 172 / 0.4);
+    border-radius: 9999px;
+    border: 2px solid transparent;
+    background-clip: content-box;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background-color: rgb(108 115 127 / 0.6);
+  }
+}
+
+/* =============================================================================
+   Component primitives (in the components layer so utilities can override them)
+   ========================================================================== */
+@layer components {
+  .cd-card {
+    background-color: var(--cd-surface);
+    box-shadow: var(--cd-shadow-card);
+  }
+
+  .cd-card-interactive {
+    cursor: pointer;
+  }
+
+  .cd-card-interactive:hover {
+    box-shadow: var(--cd-shadow-card-hover);
+    border-color: var(--cd-line-strong);
+    transform: translateY(-2px);
+  }
+
+  .cd-card-interactive:active {
+    transform: translateY(-1px) scale(0.995);
+  }
+
+  .cd-btn-primary {
+    box-shadow: var(--cd-shadow-btn);
+  }
+
+  .cd-btn-primary:hover:not(:disabled) {
+    box-shadow: var(--cd-shadow-btn-hover);
+  }
+
+  .cd-popover {
+    background-color: var(--cd-surface);
+    box-shadow: var(--cd-shadow-pop);
+    border-radius: 0.875rem;
+  }
+
+  .cd-select {
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none'%3E%3Cpath d='M6 8l4 4 4-4' stroke='%236C737F' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.65rem center;
+    background-size: 1rem;
+  }
+
+  .dark .cd-select {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none'%3E%3Cpath d='M6 8l4 4 4-4' stroke='%239BA1AC' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  }
+
+  /* Signature ink + aurora backdrop (auth, hero surfaces) */
+  .cd-auth-mesh {
+    background:
+      radial-gradient(640px circle at 8% 12%, rgb(90 112 245 / 0.34), transparent 58%),
+      radial-gradient(560px circle at 92% 88%, rgb(125 104 240 / 0.26), transparent 60%),
+      radial-gradient(420px circle at 80% 8%, rgb(56 189 248 / 0.12), transparent 60%),
+      linear-gradient(160deg, #0b0e1c 0%, #111633 50%, #0b0d18 100%);
+  }
+
+  /* Sign-in card: from tablets up the form sits on a raised surface (phones show it edge to edge).
+     Needs `relative` on the element for the top hairline. */
+  @media (min-width: 40rem) {
+    .cd-auth-card {
+      border: 1px solid var(--cd-line);
+      border-radius: 28px;
+      background-color: var(--cd-surface);
+      box-shadow:
+        0 1px 2px rgb(16 24 40 / 0.04),
+        0 12px 32px -12px rgb(16 24 40 / 0.12),
+        0 40px 80px -32px rgb(68 83 226 / 0.22);
+    }
+
+    .dark .cd-auth-card {
+      box-shadow:
+        inset 0 1px 0 rgb(255 255 255 / 0.04),
+        0 24px 64px -24px rgb(0 0 0 / 0.85),
+        0 40px 90px -40px rgb(90 112 245 / 0.3);
+    }
+
+    /* A faint brand-coloured hairline along the top edge. */
+    .cd-auth-card::before {
+      content: "";
+      position: absolute;
+      top: -1px;
+      left: 15%;
+      right: 15%;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgb(90 112 245 / 0.55), transparent);
+      pointer-events: none;
+    }
+  }
+
+  .cd-hero-banner {
+    background:
+      radial-gradient(460px circle at 95% 0%, rgb(125 104 240 / 0.3), transparent 62%),
+      radial-gradient(380px circle at 0% 100%, rgb(90 112 245 / 0.32), transparent 60%),
+      linear-gradient(135deg, #14183a 0%, #1d2257 55%, #272e73 100%);
+  }
+
+  .dark .cd-hero-banner {
+    background:
+      radial-gradient(460px circle at 95% 0%, rgb(125 104 240 / 0.22), transparent 62%),
+      radial-gradient(380px circle at 0% 100%, rgb(90 112 245 / 0.2), transparent 60%),
+      linear-gradient(135deg, #0f1124 0%, #151a3d 55%, #1c2150 100%);
+  }
+
+  .cd-grid-pattern {
+    background-image:
+      linear-gradient(rgb(255 255 255 / 0.055) 1px, transparent 1px),
+      linear-gradient(90deg, rgb(255 255 255 / 0.055) 1px, transparent 1px);
+    background-size: 36px 36px;
+    mask-image: radial-gradient(ellipse 75% 65% at 50% 35%, #000 25%, transparent 78%);
+  }
+
+  /* Fine film grain for depth on dark hero surfaces */
+  .cd-noise {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");
+    opacity: 0.08;
+    mix-blend-mode: overlay;
+  }
+
+  .cd-glass {
+    background-color: rgb(255 255 255 / 0.06);
+    border: 1px solid rgb(255 255 255 / 0.1);
+    backdrop-filter: blur(18px) saturate(140%);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.08), 0 24px 48px -20px rgb(0 0 0 / 0.55);
+  }
+
+  .cd-text-gradient {
+    background-image: linear-gradient(100deg, #c7d2fe 0%, #ffffff 45%, #ddd6fe 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .cd-spinner {
+    display: inline-block;
+    width: 28px;
+    height: 28px;
+    border-radius: 9999px;
+    background: conic-gradient(from 90deg, transparent 0deg, rgb(90 112 245 / 0.08) 60deg, var(--color-indigo-500) 360deg);
+    mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 3px));
+    animation: cd-spin 0.75s linear infinite;
+  }
+
+  .cd-skeleton {
+    background: linear-gradient(90deg, var(--color-slate-100) 0%, var(--color-slate-50) 50%, var(--color-slate-100) 100%);
+    background-size: 200% 100%;
+    animation: cd-shimmer 1.4s ease-in-out infinite;
+  }
+
+  .dark .cd-skeleton {
+    background: linear-gradient(90deg, rgb(255 255 255 / 0.04) 0%, rgb(255 255 255 / 0.08) 50%, rgb(255 255 255 / 0.04) 100%);
+    background-size: 200% 100%;
+  }
+}
+
+/* =============================================================================
+   Motion
+   ========================================================================== */
+@keyframes cd-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes cd-shimmer {
+  0% {
+    background-position: 100% 0;
+  }
+  100% {
+    background-position: -100% 0;
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes scaleIn {
+  from {
+    opacity: 0;
+    transform: scale(0.97) translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes toastIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes floatSlow {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.2s ease-out both;
+}
+
+.animate-fade-in-up {
+  animation: fadeInUp 0.38s var(--ease-premium) both;
+}
+
+.animate-scale-in {
+  animation: scaleIn 0.22s var(--ease-premium) both;
+}
+
+.animate-toast-in {
+  animation: toastIn 0.32s var(--ease-premium) both;
+}
+
+.animate-float-slow {
+  animation: floatSlow 7s ease-in-out infinite;
+}
+
+/* =============================================================================
+   Motion kit — shared by every page (React helpers live in src/lib/motion.tsx)
+
+   Timing   ~150ms hover/press · ~240ms menus, tabs, toggles · 450–600ms entrances
+   Easing   --ease-premium (quick start, soft landing) · --ease-spring (tiny overshoot)
+   Rules    Animate only opacity / transform / clip-path so it stays smooth.
+            Entrances use `backwards` fill and keyframes with only a `from` step:
+            once finished nothing is left on the element (no lingering transform that
+            would trap `position: fixed` children, no fight with opacity utilities).
+            Everything is neutralised by the reduced-motion block at the end.
+   ========================================================================== */
+
+@keyframes cd-rise {
+  from {
+    opacity: 0;
+    transform: translateY(var(--cd-rise-y, 10px));
+  }
+}
+
+@keyframes cd-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.86);
+  }
+}
+
+@keyframes cd-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes cd-grow-x {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes cd-grow-y {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+@keyframes cd-ring-draw {
+  from {
+    stroke-dashoffset: var(--cd-ring-from, 0);
+  }
+}
+
+@keyframes cd-ping {
+  75%,
+  100% {
+    transform: scale(2.4);
+    opacity: 0;
+  }
+}
+
+@keyframes cd-drift-1 {
+  to {
+    transform: translate(18%, 20%) scale(1.15);
+  }
+}
+
+@keyframes cd-drift-2 {
+  to {
+    transform: translate(-20%, 14%) scale(0.92);
+  }
+}
+
+@keyframes cd-drift-3 {
+  to {
+    transform: translate(-10%, -16%) scale(1.2);
+  }
+}
+
+@keyframes cd-indeterminate {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(260%);
+  }
+}
+
+@keyframes cd-wiggle {
+  0%,
+  100% {
+    transform: rotate(0);
+  }
+  20% {
+    transform: rotate(14deg);
+  }
+  40% {
+    transform: rotate(-10deg);
+  }
+  60% {
+    transform: rotate(6deg);
+  }
+  80% {
+    transform: rotate(-3deg);
+  }
+}
+
+@keyframes cd-shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  20%,
+  60% {
+    transform: translateX(-5px);
+  }
+  40%,
+  80% {
+    transform: translateX(5px);
+  }
+}
+
+@keyframes cd-vt-reveal {
+  from {
+    clip-path: circle(0 at var(--cd-vt-x, 50%) var(--cd-vt-y, 0%));
+  }
+  to {
+    clip-path: circle(150vmax at var(--cd-vt-x, 50%) var(--cd-vt-y, 0%));
+  }
+}
+
+@layer components {
+  /* ---- Page entrance ------------------------------------------------------
+     AppShell puts .cd-page-enter on the page wrapper and re-mounts it on every
+     page change, so each page's sections rise in one after another with no
+     page changes needed. When a page renders a single root element, that
+     element's children are staggered instead.
+     .cd-stagger does the same for any list or grid (see <Stagger>).
+     Zero specificity (:where) + components layer: any element that brings its
+     own animation (animate-spin, cd-skeleton, …) keeps it. */
+  :where(.cd-page-enter > :not(:only-child), .cd-page-enter > :only-child > *, .cd-stagger > *) {
+    animation: cd-rise 0.5s var(--ease-premium) backwards;
+    animation-delay: calc(var(--cd-i, 0) * var(--cd-step, 45ms));
+  }
+  :where(.cd-page-enter, .cd-page-enter > :only-child, .cd-stagger) > :where(:nth-child(1)) { --cd-i: 0; }
+  :where(.cd-page-enter, .cd-page-enter > :only-child, .cd-stagger) > :where(:nth-child(2)) { --cd-i: 1; }
+  :where(.cd-page-enter, .cd-page-enter > :only-child, .cd-stagger) > :where(:nth-child(3)) { --cd-i: 2; }
+  :where(.cd-page-enter, .cd-page-enter > :only-child, .cd-stagger) > :where(:nth-child(4)) { --cd-i: 3; }
+  :where(.cd-page-enter, .cd-page-enter > :only-child, .cd-stagger) > :where(:nth-child(5)) { --cd-i: 4; }
+  :where(.cd-page-enter, .cd-page-enter > :only-child, .cd-stagger) > :where(:nth-child(6)) { --cd-i: 5; }
+  :where(.cd-page-enter, .cd-page-enter > :only-child, .cd-stagger) > :where(:nth-child(7)) { --cd-i: 6; }
+  :where(.cd-page-enter, .cd-page-enter > :only-child, .cd-stagger) > :where(:nth-child(8)) { --cd-i: 7; }
+  :where(.cd-page-enter, .cd-page-enter > :only-child, .cd-stagger) > :where(:nth-child(9)) { --cd-i: 8; }
+  :where(.cd-page-enter, .cd-page-enter > :only-child, .cd-stagger) > :where(:nth-child(10)) { --cd-i: 9; }
+  :where(.cd-page-enter, .cd-page-enter > :only-child, .cd-stagger) > :where(:nth-child(n + 11)) { --cd-i: 10; }
+
+  /* ---- Single-element entrances (timing via --cd-delay) -------------------- */
+  .cd-rise {
+    animation: cd-rise 0.55s var(--ease-premium) backwards;
+    animation-delay: var(--cd-delay, 0ms);
+  }
+
+  .cd-pop {
+    animation: cd-pop 0.45s var(--ease-spring) backwards;
+    animation-delay: var(--cd-delay, 0ms);
+  }
+
+  .cd-fade {
+    animation: cd-fade 0.4s ease-out backwards;
+    animation-delay: var(--cd-delay, 0ms);
+  }
+
+  /* ---- Data that fills in ---------------------------------------------------- */
+  /* Progress bars grow from the left on first paint (put it on the filled part). */
+  .cd-bar-grow {
+    transform-origin: left center;
+    animation: cd-grow-x 1.1s var(--ease-premium) backwards;
+    animation-delay: var(--cd-delay, 120ms);
+  }
+
+  /* Vertical bars grow from the bottom. */
+  .cd-bar-grow-y {
+    transform-origin: center bottom;
+    animation: cd-grow-y 0.9s var(--ease-premium) backwards;
+    animation-delay: var(--cd-delay, 120ms);
+  }
+
+  /* SVG progress ring: set style={{ '--cd-ring-from': circumference }} plus the
+     final strokeDashoffset as usual; the stroke draws in from empty. */
+  .cd-ring-draw {
+    animation: cd-ring-draw 1.2s var(--ease-premium) backwards;
+    animation-delay: var(--cd-delay, 120ms);
+  }
+
+  /* ---- Scroll reveal (driven by <Reveal>) ---------------------------------- */
+  .cd-reveal {
+    opacity: 0;
+    transform: translateY(16px);
+    transition:
+      opacity 0.7s var(--ease-premium),
+      transform 0.7s var(--ease-premium);
+    transition-delay: var(--cd-delay, 0ms);
+  }
+
+  .cd-reveal.is-visible {
+    opacity: 1;
+    transform: none;
+  }
+
+  /* ---- Pointer spotlight ------------------------------------------------------
+     A soft glow on the surface plus a light along the border that follow the
+     pointer. --mx / --my are set by installPointerSpotlight() (main.tsx).
+     Uses ::before and ::after — don't combine with before:/after: utilities. */
+  .cd-spotlight {
+    position: relative;
+  }
+
+  .cd-spotlight::before,
+  .cd-spotlight::after {
+    content: "";
+    position: absolute;
+    pointer-events: none;
+    border-radius: inherit;
+    opacity: 0;
+    transition: opacity 320ms ease;
+  }
+
+  .cd-spotlight::before {
+    inset: 0;
+    background: radial-gradient(380px circle at var(--mx, 50%) var(--my, 50%), rgb(90 112 245 / 0.07), transparent 62%);
+  }
+
+  .cd-spotlight::after {
+    inset: -1px;
+    padding: 1px;
+    background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 50%), rgb(90 112 245 / 0.5), transparent 68%);
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask:
+      linear-gradient(#000 0 0) content-box exclude,
+      linear-gradient(#000 0 0);
+  }
+
+  .dark .cd-spotlight::before {
+    background: radial-gradient(380px circle at var(--mx, 50%) var(--my, 50%), rgb(126 149 245 / 0.09), transparent 62%);
+  }
+
+  .dark .cd-spotlight::after {
+    background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 50%), rgb(126 149 245 / 0.55), transparent 68%);
+  }
+
+  .cd-spotlight:hover::before,
+  .cd-spotlight:hover::after {
+    opacity: 1;
+  }
+
+  /* ---- Light sweep on hover (primary buttons, hero tiles) ------------------ */
+  .cd-shine {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .cd-shine::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(105deg, transparent 35%, rgb(255 255 255 / 0.26) 50%, transparent 65%);
+    transform: translateX(-120%);
+  }
+
+  .cd-shine:hover::after {
+    transform: translateX(120%);
+    transition: transform 0.85s var(--ease-premium);
+  }
+
+  /* ---- "Happening now" dot (colour = currentColor, e.g. text-emerald-500) ---- */
+  .cd-live-dot {
+    position: relative;
+    display: inline-block;
+    width: 0.5rem;
+    height: 0.5rem;
+    flex-shrink: 0;
+    border-radius: 9999px;
+    background-color: currentColor;
+  }
+
+  .cd-live-dot::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background-color: currentColor;
+    animation: cd-ping 1.8s cubic-bezier(0, 0, 0.2, 1) infinite;
+  }
+
+  /* ---- Aurora: slowly drifting colour glows for hero banners (see <Aurora>) -- */
+  .cd-aurora {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    border-radius: inherit;
+  }
+
+  .cd-aurora > span {
+    position: absolute;
+    width: 62%;
+    aspect-ratio: 1;
+    border-radius: 9999px;
+    opacity: var(--cd-aurora-opacity, 0.6);
+    will-change: transform;
+  }
+
+  .cd-aurora > span:nth-child(1) {
+    left: -16%;
+    top: -42%;
+    background: radial-gradient(circle, var(--cd-a1, rgb(90 112 245 / 0.5)), transparent 66%);
+    animation: cd-drift-1 18s var(--ease-soft) infinite alternate;
+  }
+
+  .cd-aurora > span:nth-child(2) {
+    right: -20%;
+    top: -14%;
+    background: radial-gradient(circle, var(--cd-a2, rgb(125 104 240 / 0.42)), transparent 66%);
+    animation: cd-drift-2 22s var(--ease-soft) infinite alternate;
+  }
+
+  .cd-aurora > span:nth-child(3) {
+    left: 28%;
+    bottom: -58%;
+    background: radial-gradient(circle, var(--cd-a3, rgb(56 189 248 / 0.26)), transparent 66%);
+    animation: cd-drift-3 26s var(--ease-soft) infinite alternate;
+  }
+
+  /* ---- Slim "loading" bar (e.g. under the top bar while data loads) -------- */
+  .cd-top-progress {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -1px;
+    height: 2px;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .cd-top-progress::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    width: 40%;
+    background: linear-gradient(90deg, transparent, var(--color-indigo-500), var(--color-violet-500), transparent);
+    animation: cd-indeterminate 1.1s var(--ease-soft) infinite;
+  }
+
+  /* ---- One-shot attention (add the class, remove it on animationend) ------- */
+  .cd-wiggle {
+    transform-origin: 50% 12%;
+    animation: cd-wiggle 0.9s ease-in-out;
+  }
+
+  .cd-shake {
+    animation: cd-shake 0.4s ease-in-out;
+  }
+
+  /* ---- Overlays: open + close (pair with usePresence → data-state="closed") --- */
+  .cd-overlay {
+    animation: cd-fade 0.22s ease-out backwards;
+  }
+
+  .cd-overlay[data-state="closed"] {
+    animation: cd-fade-out 0.18s ease-in forwards;
+    pointer-events: none;
+  }
+
+  /* Dialogs: rise + settle; on phones .cd-dialog-sheet slides up from the bottom edge. */
+  .cd-dialog {
+    animation: cd-dialog-in 0.34s var(--ease-premium) backwards;
+  }
+
+  .cd-dialog[data-state="closed"] {
+    animation: cd-dialog-out 0.17s ease-in forwards;
+    pointer-events: none;
+  }
+
+  @media (max-width: 639.98px) {
+    .cd-dialog.cd-dialog-sheet {
+      animation: cd-sheet-in 0.42s var(--ease-premium) backwards;
+    }
+
+    .cd-dialog.cd-dialog-sheet[data-state="closed"] {
+      animation: cd-sheet-out 0.22s ease-in forwards;
+    }
+  }
+
+  /* Drop-down menus and popovers (set the transform origin with origin-top-right etc.). */
+  .cd-menu {
+    animation: cd-menu-in 0.2s var(--ease-premium) backwards;
+  }
+
+  .cd-menu[data-state="closed"] {
+    animation: cd-menu-out 0.13s ease-in forwards;
+    pointer-events: none;
+  }
+
+  /* Side drawer (phone menu). */
+  .cd-drawer {
+    animation: cd-drawer-in 0.34s var(--ease-premium) backwards;
+  }
+
+  .cd-drawer[data-state="closed"] {
+    animation: cd-drawer-out 0.22s ease-in forwards;
+  }
+
+  /* Toasts + their countdown line (hovering a toast pauses it). */
+  .cd-toast {
+    animation: toastIn 0.38s var(--ease-premium) backwards;
+  }
+
+  .cd-toast[data-state="closed"] {
+    animation: cd-toast-out 0.2s ease-in forwards;
+    pointer-events: none;
+  }
+
+  .cd-toast-timer {
+    transform-origin: left center;
+    animation: cd-countdown var(--cd-toast-ms, 4200ms) linear forwards;
+  }
+
+  .cd-toast:hover .cd-toast-timer,
+  .cd-toast:focus-within .cd-toast-timer {
+    animation-play-state: paused;
+  }
+
+  /* ---- Small entrances ---------------------------------------------------------- */
+  /* Field errors and inline messages drop in. */
+  .cd-msg-in {
+    --cd-rise-y: -3px;
+    animation: cd-rise 0.26s var(--ease-premium) backwards;
+  }
+
+  /* Loading indicators wait a moment, so quick loads don't flash a spinner. */
+  .cd-delayed-in {
+    animation: cd-fade 0.3s ease-out backwards;
+    animation-delay: var(--cd-delay, 160ms);
+  }
+
+  /* Gentle float for empty-state icons: two slow breaths, then still
+     (endless loops are kept for hero banners and "live" dots, where they mean something). */
+  .cd-float {
+    animation: cd-float 6s var(--ease-soft) 2;
+  }
+
+  /* ---- Surfaces ------------------------------------------------------------------ */
+  /* Soft light at the top of the page canvas (scrolls away with the page). */
+  .cd-canvas-glow {
+    background-image:
+      radial-gradient(1200px 420px at 50% -190px, rgb(90 112 245 / 0.075), transparent 70%),
+      radial-gradient(720px 320px at 92% -130px, rgb(125 104 240 / 0.05), transparent 70%);
+    background-repeat: no-repeat;
+    background-attachment: local;
+  }
+
+  .dark .cd-canvas-glow {
+    background-image:
+      radial-gradient(1200px 440px at 50% -190px, rgb(90 112 245 / 0.13), transparent 70%),
+      radial-gradient(720px 340px at 90% -130px, rgb(125 104 240 / 0.09), transparent 70%);
+  }
+
+  /* Fine dot grid that fades out toward the edges (empty states, hero corners). */
+  .cd-dot-pattern {
+    background-image: radial-gradient(rgb(108 115 127 / 0.16) 1px, transparent 1px);
+    background-size: 14px 14px;
+    -webkit-mask-image: radial-gradient(ellipse 60% 70% at 50% 40%, #000 15%, transparent 75%);
+    mask-image: radial-gradient(ellipse 60% 70% at 50% 40%, #000 15%, transparent 75%);
+  }
+
+  .dark .cd-dot-pattern {
+    background-image: radial-gradient(rgb(255 255 255 / 0.08) 1px, transparent 1px);
+  }
+
+  /* Sidebar highlight that glides to the current page (positioned by AppShell). */
+  .cd-nav-indicator {
+    position: absolute;
+    left: 0;
+    top: 0;
+    pointer-events: none;
+    border-radius: 0.5rem;
+    transition:
+      transform 0.42s var(--ease-premium),
+      height 0.42s var(--ease-premium),
+      width 0.3s var(--ease-premium),
+      opacity 0.2s ease;
+  }
+}
+
+@keyframes cd-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes cd-dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.97);
+  }
+}
+
+@keyframes cd-dialog-out {
+  to {
+    opacity: 0;
+    transform: translateY(6px) scale(0.98);
+  }
+}
+
+@keyframes cd-sheet-in {
+  from {
+    transform: translateY(calc(100% + 1rem));
+  }
+}
+
+@keyframes cd-sheet-out {
+  to {
+    transform: translateY(calc(100% + 1rem));
+  }
+}
+
+@keyframes cd-menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.97);
+  }
+}
+
+@keyframes cd-menu-out {
+  to {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
+}
+
+@keyframes cd-drawer-in {
+  from {
+    transform: translateX(-100%);
+  }
+}
+
+@keyframes cd-drawer-out {
+  to {
+    transform: translateX(-100%);
+  }
+}
+
+@keyframes cd-toast-out {
+  to {
+    opacity: 0;
+    transform: translateX(18px) scale(0.97);
+  }
+}
+
+@keyframes cd-countdown {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes cd-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+/* ---- View transitions (withViewTransition in lib/motion.tsx) ---------------
+   "reveal": the new screen grows as a circle from --cd-vt-x / --cd-vt-y (theme switch).
+   "fade":   a quick cross-fade (language switch). */
+html[data-cd-vt="reveal"]::view-transition-old(root),
+html[data-cd-vt="reveal"]::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+html[data-cd-vt="reveal"]::view-transition-new(root) {
+  animation: cd-vt-reveal 0.65s var(--ease-premium);
+}
+
+html[data-cd-vt="fade"]::view-transition-old(root),
+html[data-cd-vt="fade"]::view-transition-new(root) {
+  animation-duration: 0.26s;
+}
+
+@media print {
+  .cd-reveal {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  .cd-aurora,
+  .cd-top-progress {
+    display: none !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    animation-delay: 0ms !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .cd-reveal {
+    opacity: 1;
+    transform: none;
+  }
+}
