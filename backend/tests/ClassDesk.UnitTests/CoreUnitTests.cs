@@ -43,8 +43,16 @@ public sealed class AuthUnitTests
         var hash = hasher.Hash("StrongPass@123");
 
         hash.Should().NotBe("StrongPass@123");
+        hash.Should().StartWith("pbkdf2$sha256$100000$");
         hasher.Verify("StrongPass@123", hash).Should().BeTrue();
         hasher.Verify("WrongPass@123", hash).Should().BeFalse();
+        hasher.NeedsRehash(hash).Should().BeFalse();
+
+        // Legacy BCrypt hashes still verify cleanly and flag for transparent upgrade on login.
+        var legacyHash = BCrypt.Net.BCrypt.HashPassword("StrongPass@123", workFactor: 6);
+        hasher.Verify("StrongPass@123", legacyHash).Should().BeTrue();
+        hasher.Verify("WrongPass@123", legacyHash).Should().BeFalse();
+        hasher.NeedsRehash(legacyHash).Should().BeTrue();
     }
 
     [Fact]
