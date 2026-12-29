@@ -173,7 +173,9 @@ public sealed class MarksService(
 {
     public async Task<IReadOnlyList<ExamTypeDto>> GetExamTypesAsync(Guid? academicYearId = null, CancellationToken ct = default)
     {
-        var yearId = academicYearId ?? await db.AcademicYears.Where(y => y.IsActive).Select(y => y.Id).FirstAsync(ct);
+        var yearId = academicYearId
+            ?? await db.AcademicYears.Where(y => y.IsActive).Select(y => (Guid?)y.Id).FirstOrDefaultAsync(ct)
+            ?? throw new DomainException("ACADEMIC_YEAR_NOT_FOUND", "No active academic year configured.", 404);
         return await db.ExamTypes.AsNoTracking()
             .Where(e => e.AcademicYearId == yearId)
             .OrderBy(e => e.SortOrder).ThenBy(e => e.Name)
@@ -398,7 +400,9 @@ public sealed class MarksService(
 
     public async Task<StudentProgressDto> GetStudentProgressAsync(Guid studentId, Guid? academicYearId = null, CancellationToken ct = default)
     {
-        var yearId = academicYearId ?? await db.AcademicYears.Where(y => y.IsActive).Select(y => y.Id).FirstAsync(ct);
+        var yearId = academicYearId
+            ?? await db.AcademicYears.Where(y => y.IsActive).Select(y => (Guid?)y.Id).FirstOrDefaultAsync(ct)
+            ?? throw new DomainException("ACADEMIC_YEAR_NOT_FOUND", "No active academic year configured.", 404);
         var student = await db.Students.AsNoTracking().FirstOrDefaultAsync(s => s.Id == studentId, ct)
             ?? throw new DomainException("STUDENT_NOT_FOUND", "Student not found.", 404);
         await EnsureTeacherCanAccessStudentAsync(studentId, yearId, student.UserId, ct);
@@ -457,7 +461,9 @@ public sealed class MarksService(
         var uid = currentUser.UserId ?? throw new DomainException("AUTH_UNAUTHORIZED", "Authentication required.", 401);
         var studentId = await db.Students.Where(s => s.UserId == uid).Select(s => (Guid?)s.Id).FirstOrDefaultAsync(ct)
             ?? throw new DomainException("STUDENT_NOT_FOUND", "Student profile not found.", 404);
-        var yearId = academicYearId ?? await db.AcademicYears.Where(y => y.IsActive).Select(y => y.Id).FirstAsync(ct);
+        var yearId = academicYearId
+            ?? await db.AcademicYears.Where(y => y.IsActive).Select(y => (Guid?)y.Id).FirstOrDefaultAsync(ct)
+            ?? throw new DomainException("ACADEMIC_YEAR_NOT_FOUND", "No active academic year configured.", 404);
         return await GenerateStudentReportCardPdfAsync(studentId, yearId, examTypeId, ct);
     }
 
@@ -483,8 +489,10 @@ public sealed class MarksService(
     private async Task<ReportCardPdfModel> BuildReportCardModelAsync(
         SectionResultRowDto row, Guid academicYearId, Guid examTypeId, string classSection, CancellationToken ct)
     {
-        var year = await db.AcademicYears.Where(y => y.Id == academicYearId).Select(y => y.Name).FirstAsync(ct);
-        var examType = await db.ExamTypes.Where(e => e.Id == examTypeId).Select(e => e.Name).FirstAsync(ct);
+        var year = await db.AcademicYears.Where(y => y.Id == academicYearId).Select(y => y.Name).FirstOrDefaultAsync(ct)
+            ?? throw new DomainException("ACADEMIC_YEAR_NOT_FOUND", "Academic year not found.", 404);
+        var examType = await db.ExamTypes.Where(e => e.Id == examTypeId).Select(e => e.Name).FirstOrDefaultAsync(ct)
+            ?? throw new DomainException("EXAM_TYPE_NOT_FOUND", "Exam type not found.", 404);
         var (schoolName, schoolLoc) = await GetSchoolHeaderAsync(ct);
 
         var att = await db.AttendanceRecords.AsNoTracking()

@@ -23,10 +23,12 @@ interface ReportDef {
   actions: ReportAction[];
   /** Shown only while this feature is switched on for the institute. */
   module?: ModuleCode;
+  /** Shown only to Admins (hidden from Accountants, who don't have access to staff/backup exports). */
+  adminOnly?: boolean;
 }
 
 export function ReportsPage() {
-  const { access } = useAuth();
+  const { access, isAdmin } = useAuth();
   const { selectedYear, selectedYearId } = useAcademicYear();
   const { push } = useToast();
   const [busyKey, setBusyKey] = useState<string | null>(null);
@@ -83,6 +85,7 @@ export function ReportsPage() {
       desc: tr('All staff with employee codes, qualifications and subjects.'),
       icon: <Users className="h-5 w-5" />,
       tone: 'emerald',
+      adminOnly: true,
       includes: [tr('Employee codes'), tr('Qualifications'), tr('Joining dates'), tr('Subject load')],
       actions: [
         { key: 'tch-xlsx', label: tr('Excel'), icon: <FileSpreadsheet className="h-4 w-4" />, path: '/teachers/export', filename: 'classdesk-teachers.xlsx' },
@@ -93,13 +96,14 @@ export function ReportsPage() {
       desc: tr("A complete copy of your {institute}'s setup and records.", { institute: T.institute }),
       icon: <Database className="h-5 w-5" />,
       tone: 'amber',
+      adminOnly: true,
       includes: [tr('{Institute} settings', { Institute: T.Institute }), T.AcademicYears, tr('Record counts')],
       actions: [
         { key: 'bkp-json', label: tr('Download'), icon: <Download className="h-4 w-4" />, path: '/settings/backup-export', filename: 'classdesk-backup-snapshot.json' },
       ],
     },
   ];
-  const reports = allReports.filter((rep) => !rep.module || access.hasModule(rep.module));
+  const reports = allReports.filter((rep) => (!rep.adminOnly || isAdmin) && (!rep.module || access.hasModule(rep.module)));
 
   return (
     <div>

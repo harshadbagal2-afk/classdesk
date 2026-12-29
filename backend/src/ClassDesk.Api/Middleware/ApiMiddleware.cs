@@ -26,7 +26,17 @@ public sealed class SecurityHeadersMiddleware(RequestDelegate next)
     public async Task InvokeAsync(HttpContext context)
     {
         context.Response.Headers["X-Content-Type-Options"] = "nosniff";
-        context.Response.Headers["X-Frame-Options"] = "DENY";
+        var path = context.Request.Path.Value ?? string.Empty;
+        if (path.StartsWith("/api/v1/media/", StringComparison.OrdinalIgnoreCase))
+        {
+            // Signed inline Study Material PDF/text previews open inside an <iframe> on the web portal (Vercel / localhost).
+            context.Response.Headers["Content-Security-Policy"] =
+                "frame-ancestors 'self' https://*.vercel.app http://localhost:* http://127.0.0.1:*";
+        }
+        else
+        {
+            context.Response.Headers["X-Frame-Options"] = "DENY";
+        }
         context.Response.Headers["Referrer-Policy"] = "no-referrer";
         // Video meetings and online classes need the camera, microphone and screen sharing.
         context.Response.Headers["Permissions-Policy"] = "camera=(self), microphone=(self), display-capture=(self)";
