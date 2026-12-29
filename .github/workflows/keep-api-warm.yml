@@ -1,0 +1,33 @@
+name: Keep ClassDesk API Warm
+
+on:
+  schedule:
+    # Ping Render every 10 minutes so the free-tier API container stays warm
+    # (Render sleeps after 15 minutes of inactivity). The /system/health endpoint
+    # does not query PostgreSQL, so Neon still scales to zero when idle.
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: keep-api-warm
+  cancel-in-progress: true
+
+jobs:
+  ping-health:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Ping ClassDesk Render API health endpoint
+        run: |
+          status=$(curl --silent --show-error --max-time 60 --output /tmp/health.json --write-out "%{http_code}" \
+            "https://classdesk-api-fkam.onrender.com/api/v1/system/health")
+          echo "HTTP Status: $status"
+          cat /tmp/health.json
+          echo ""
+          if [ "$status" -ne 200 ]; then
+            echo "Health check failed with HTTP $status"
+            exit 1
+          fi
