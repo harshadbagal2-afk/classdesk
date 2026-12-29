@@ -1,4 +1,4 @@
-import { useState, type AnimationEvent, type CSSProperties, type FormEvent } from 'react';
+import { useEffect, useState, type AnimationEvent, type CSSProperties, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   ArrowRight, Bell, CheckCircle2, Eye, EyeOff, KeyRound, Languages, Lock, Mail, Moon, ScrollText, ShieldCheck,
@@ -8,7 +8,7 @@ import { useAuth, useI18n, useTheme, useToast } from '../../app/providers';
 import { BrandLogo, BrandMark } from '../../components/Brand';
 import { Button, Field, IconButton, Input, Modal } from '../../components/ui';
 import { accessFor } from '../../lib/access';
-import { apiRequest, ApiClientError } from '../../lib/api';
+import { apiRequest, apiUrl, ApiClientError } from '../../lib/api';
 import { isSupportedLang, LANGUAGES, localeTag, tr } from '../../lib/i18n';
 import { AnimatedNumber, Aurora, delayStyle } from '../../lib/motion';
 
@@ -188,7 +188,25 @@ export function LoginPage() {
   const [password, setPassword] = useState('Password@123');
   const [showPwd, setShowPwd] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [slowWake, setSlowWake] = useState(false);
   const [error, setError] = useState('');
+
+  // Pre-warm the cloud backend (Render free tier cold starts) as soon as the sign-in screen opens.
+  useEffect(() => {
+    const controller = new AbortController();
+    fetch(apiUrl('/system/health'), { method: 'GET', signal: controller.signal }).catch(() => {});
+    return () => controller.abort();
+  }, []);
+
+  // If sign-in takes >3.5s (usually a cloud cold start after idle), explain clearly instead of looking stuck.
+  useEffect(() => {
+    if (!loading) {
+      setSlowWake(false);
+      return;
+    }
+    const timer = window.setTimeout(() => setSlowWake(true), 3500);
+    return () => window.clearTimeout(timer);
+  }, [loading]);
 
   // Forgot/reset modal state
   const [forgotOpen, setForgotOpen] = useState(false);
@@ -410,13 +428,18 @@ export function LoginPage() {
               <div className="cd-rise" style={rise(230)}>
                 <Button type="submit" size="lg" loading={loading} className="group w-full">
                   {loading ? (
-                    tr('Signing in…')
+                    slowWake ? tr('Waking up cloud server…') : tr('Signing in…')
                   ) : (
                     <>
                       {tr('Sign in')} <ArrowRight className="h-4 w-4 transition-transform duration-200 ease-premium group-hover:translate-x-0.5" />
                     </>
                   )}
                 </Button>
+                {loading && slowWake && (
+                  <p className="mt-2 text-center text-[12px] text-slate-500 dark:text-slate-400">
+                    {tr('First sign-in after idle can take ~25 seconds while the cloud server wakes up.')}
+                  </p>
+                )}
               </div>
             </form>
 

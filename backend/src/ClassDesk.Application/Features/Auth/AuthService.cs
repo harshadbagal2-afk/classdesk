@@ -47,6 +47,10 @@ public sealed class AuthService(
 
         var now = clock.UtcNow;
         user.LastLoginAtUtc = now;
+        if (passwordHasher.NeedsRehash(user.PasswordHash))
+        {
+            user.PasswordHash = passwordHasher.Hash(request.Password);
+        }
 
         var roles = user.UserRoles.Select(ur => ur.Role.Code).Distinct().OrderBy(r => r).ToArray();
         var (response, _) = await IssueTokensAsync(user, roles, request.DeviceInfo, now, ct);

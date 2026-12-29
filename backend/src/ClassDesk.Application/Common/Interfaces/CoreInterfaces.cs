@@ -123,6 +123,7 @@ public interface IPasswordHasher
 {
     string Hash(string plainPassword);
     bool Verify(string plainPassword, string hash);
+    bool NeedsRehash(string hash) => false;
 }
 
 public sealed record AccessTokenResult(string Token, DateTime ExpiresAtUtc);

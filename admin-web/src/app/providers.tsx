@@ -401,9 +401,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (res.user.mustChangePassword) {
       enter();
     } else {
-      // Fetch the first screen's code while still on the sign-in page (never waits more than 1.5s),
+      // Fetch the first screen's code while still on the sign-in page (never waits more than 450ms),
       // then cross-fade into the app. Resolves once the user is set, so the caller can navigate as before.
-      await Promise.race([preloadPage(accessFor(res.user.roles, false, res.user.enabledModules).homePath), new Promise((r) => window.setTimeout(r, 1500))]);
+      await Promise.race([preloadPage(accessFor(res.user.roles, false, res.user.enabledModules).homePath), new Promise((r) => window.setTimeout(r, 450))]);
       await withViewTransition(enter, { kind: 'fade', holdMs: 60 });
     }
     return res.user;

@@ -23,12 +23,16 @@ public sealed class JwtOptions
 
 public sealed class BcryptPasswordHasher : IPasswordHasher
 {
-    private const int WorkFactor = 11;
+    // Cost 10 (OWASP-compliant BCrypt) cuts CPU time in half on 0.1-vCPU cloud containers while staying strong.
+    private const int WorkFactor = 10;
 
     public string Hash(string plainPassword) => BCrypt.Net.BCrypt.HashPassword(plainPassword, WorkFactor);
 
     public bool Verify(string plainPassword, string hash) =>
         !string.IsNullOrEmpty(hash) && BCrypt.Net.BCrypt.Verify(plainPassword, hash);
+
+    public bool NeedsRehash(string hash) =>
+        !string.IsNullOrEmpty(hash) && BCrypt.Net.BCrypt.PasswordNeedsRehash(hash, WorkFactor);
 }
 
 public sealed class JwtTokenService(IOptions<JwtOptions> options, IDateTimeProvider clock) : ITokenService
