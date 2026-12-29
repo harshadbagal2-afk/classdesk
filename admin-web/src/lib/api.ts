@@ -3,6 +3,8 @@ import { tr } from './i18n';
 import { translateServerMessage } from './serverMessages';
 
 const REFRESH_KEY = 'classdesk_refresh_token';
+const ACCESS_KEY = 'cd_access_token';
+const ACCESS_EXP_KEY = 'cd_access_exp';
 const USER_KEY = 'classdesk_user_hint';
 const TENANT_ID_KEY = 'cd_impersonated_tenant_id';
 
@@ -22,7 +24,28 @@ export function apiUrl(path: string): string {
   return `${API_BASE_URL}${path.startsWith('/') ? path : `/${path}`}`;
 }
 
-let accessToken: string | null = null;
+function readStoredAccessToken(): string | null {
+  try {
+    const token = sessionStorage.getItem(ACCESS_KEY);
+    const expRaw = sessionStorage.getItem(ACCESS_EXP_KEY);
+    if (!token) return null;
+    if (expRaw) {
+      const expMs = Date.parse(expRaw);
+      // Treat tokens expiring within 20s as stale so we refresh cleanly before calling protected endpoints.
+      if (!Number.isNaN(expMs) && expMs <= Date.now() + 20_000) {
+        sessionStorage.removeItem(ACCESS_KEY);
+        sessionStorage.removeItem(ACCESS_EXP_KEY);
+        return null;
+      }
+    }
+    return token;
+  } catch {
+    return null;
+  }
+}
+
+let accessToken: string | null = typeof window !== 'undefined' ? readStoredAccessToken() : null;
+let lastRefreshedUser: AuthTokenResponse['user'] | null = null;
 let refreshPromise: Promise<string | null> | null = null;
 let onUnauthorized: (() => void) | null = null;
 let onModuleDisabled: (() => void) | null = null;
@@ -109,12 +132,33 @@ function errorFrom(status: number, json: ApiResponse<unknown> | null): ApiClient
   return new ApiClientError(json?.message ?? '', status, Array.isArray(json?.errors) ? json.errors : []);
 }
 
-export function setAuthTokens(access: string | null, refresh?: string | null) {
+export function setAuthTokens(access: string | null, refresh?: string | null, accessExpiresAtUtc?: string | null) {
   accessToken = access;
+  try {
+    if (access) {
+      sessionStorage.setItem(ACCESS_KEY, access);
+      if (accessExpiresAtUtc) sessionStorage.setItem(ACCESS_EXP_KEY, accessExpiresAtUtc);
+    } else {
+      sessionStorage.removeItem(ACCESS_KEY);
+      sessionStorage.removeItem(ACCESS_EXP_KEY);
+    }
+  } catch {
+    // Private browsing or disabled storage: keep in memory only.
+  }
   if (refresh !== undefined) {
     if (refresh) localStorage.setItem(REFRESH_KEY, refresh);
     else localStorage.removeItem(REFRESH_KEY);
   }
+}
+
+export function hasActiveAccessToken(): boolean {
+  return Boolean(accessToken);
+}
+
+export function consumeRefreshedUser(): AuthTokenResponse['user'] | null {
+  const u = lastRefreshedUser;
+  lastRefreshedUser = null;
+  return u;
 }
 
 export function getStoredRefreshToken(): string | null {
@@ -133,6 +177,15 @@ export function setModuleDisabledHandler(fn: (() => void) | null) {
 export function saveUserHint(user: unknown | null) {
   if (user) localStorage.setItem(USER_KEY, JSON.stringify(user));
   else localStorage.removeItem(USER_KEY);
+}
+
+export function readUserHint<T>(): T | null {
+  try {
+    const raw = localStorage.getItem(USER_KEY);
+    return raw ? (JSON.parse(raw) as T) : null;
+  } catch {
+    return null;
+  }
 }
 
 async function tryRefreshToken(): Promise<string | null> {
@@ -154,8 +207,9 @@ async function tryRefreshToken(): Promise<string | null> {
         }
         const json = (await res.json()) as ApiResponse<AuthTokenResponse>;
         if (!json.success || !json.data) return null;
-        setAuthTokens(json.data.accessToken, json.data.refreshToken);
+        setAuthTokens(json.data.accessToken, json.data.refreshToken, json.data.accessTokenExpiresAtUtc);
         saveUserHint(json.data.user);
+        lastRefreshedUser = json.data.user;
         return json.data.accessToken;
       } catch {
         return null;

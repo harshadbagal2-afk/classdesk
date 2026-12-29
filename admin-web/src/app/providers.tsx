@@ -5,8 +5,8 @@ import { accessFor, type Access } from '../lib/access';
 import { prefersReducedMotion, useReducedMotion, withViewTransition } from '../lib/motion';
 import { preloadPage } from './pages';
 import {
-  ApiClientError, apiRequest, ensureAccessToken, getStoredRefreshToken, saveUserHint, setAuthTokens, setImpersonatedTenantId,
-  setModuleDisabledHandler, setUnauthorizedHandler,
+  ApiClientError, apiRequest, consumeRefreshedUser, ensureAccessToken, getStoredRefreshToken, hasActiveAccessToken,
+  readUserHint, saveUserHint, setAuthTokens, setImpersonatedTenantId, setModuleDisabledHandler, setUnauthorizedHandler,
 } from '../lib/api';
 import { showInOpenDialog } from '../lib/dialogErrors';
 import {
@@ -280,9 +280,15 @@ interface AuthContextValue {
 const AuthContext = createContext<AuthContextValue | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [user, setUser] = useState<UserSummary | null>(null);
+  // On page refresh (F5), hydrate immediately from the valid tab access token + cached user hint
+  // so the workspace paints in 0ms instead of blocking on a serial /auth/refresh -> /auth/me waterfall.
+  const initialHydratedUser = useMemo(
+    () => (hasActiveAccessToken() ? readUserHint<UserSummary>() : null),
+    [],
+  );
+  const [user, setUser] = useState<UserSummary | null>(() => initialHydratedUser);
   const [activeTenant, setActiveTenant] = useState<ActiveTenantMeta | null>(() => readStoredTenantMeta());
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(() => !initialHydratedUser);
   const qc = useQueryClient();
   const { setLang } = useI18n();
 
@@ -362,24 +368,44 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     setUnauthorizedHandler(clearSession);
     (async () => {
+      const applyUser = (me: UserSummary) => {
+        setUser(me);
+        saveUserHint(me);
+        syncLanguage(me);
+        if (!me.roles.includes('SUPER_ADMIN')) {
+          setImpersonatedTenantId(null);
+          sessionStorage.removeItem(TENANT_META_KEY);
+          setActiveTenant(null);
+        }
+      };
+
+      const hadAccess = hasActiveAccessToken();
       const token = await ensureAccessToken();
       if (token) {
-        try {
-          const me = await apiRequest<UserSummary>('/auth/me');
-          setUser(me);
-          syncLanguage(me);
-          if (!me.roles.includes('SUPER_ADMIN')) {
-            setImpersonatedTenantId(null);
-            sessionStorage.removeItem(TENANT_META_KEY);
-            setActiveTenant(null);
+        // When we just ran /auth/refresh, it already returned the fresh user profile — no extra /auth/me needed
+        // unless Super Admin is impersonating a tenant (where /auth/me returns that institute's enabledModules).
+        const refreshedUser = consumeRefreshedUser();
+        const isImpersonating = Boolean(readStoredTenantMeta());
+        if (refreshedUser && !isImpersonating) {
+          applyUser(refreshedUser);
+        } else {
+          if (refreshedUser) applyUser(refreshedUser);
+          try {
+            const me = await apiRequest<UserSummary>('/auth/me');
+            applyUser(me);
+          } catch (err) {
+            // Only drop the session on actual auth failures (401/403) or when we had no hydrated user yet.
+            if (!hadAccess || (err instanceof ApiClientError && (err.status === 401 || err.status === 403))) {
+              clearSession();
+            }
           }
-        } catch {
-          clearSession();
         }
+      } else if (initialHydratedUser) {
+        clearSession();
       }
       setLoading(false);
     })();
-  }, [clearSession, syncLanguage]);
+  }, [clearSession, syncLanguage, initialHydratedUser]);
 
   const login = async (identifier: string, password: string) => {
     setImpersonatedTenantId(null);
@@ -392,7 +418,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       body: JSON.stringify({ identifier, password, deviceInfo: 'admin-web' }),
       retry: false,
     });
-    setAuthTokens(res.accessToken, res.refreshToken);
+    setAuthTokens(res.accessToken, res.refreshToken, res.accessTokenExpiresAtUtc);
     saveUserHint(res.user);
     const enter = () => {
       setUser(res.user);
