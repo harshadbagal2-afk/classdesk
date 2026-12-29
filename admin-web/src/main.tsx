@@ -13,7 +13,10 @@ installPointerSpotlight();
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
-      staleTime: 30_000,
+      // Keep fetched module data fresh for 3 minutes (mutations still invalidate immediately),
+      // so switching back and forth between sidebar modules renders instantaneously.
+      staleTime: 3 * 60_000,
+      gcTime: 15 * 60_000,
       retry: 1,
       refetchOnWindowFocus: false,
     },

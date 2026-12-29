@@ -48,6 +48,10 @@ builder.Services.AddControllers(opts => opts.Filters.Add<InstituteModuleFilter>(
     })
     // Wrong-format or missing values get the standard error body with plain reasons (not a bare ProblemDetails).
     .ConfigureApiBehaviorOptions(opts => opts.InvalidModelStateResponseFactory = InvalidRequestResponses.FromModelState);
+builder.Services.AddResponseCompression(opts =>
+{
+    opts.EnableForHttps = true;
+});
 builder.Services.AddSignalR();
 builder.Services.AddOpenApi();
 
@@ -181,6 +185,7 @@ app.Use((ctx, next) =>
 });
 app.UseMiddleware<SecurityHeadersMiddleware>();
 app.UseMiddleware<ExceptionHandlingMiddleware>();
+app.UseResponseCompression();
 app.UseSerilogRequestLogging();
 
 app.UseCors("ClassDeskCors");
