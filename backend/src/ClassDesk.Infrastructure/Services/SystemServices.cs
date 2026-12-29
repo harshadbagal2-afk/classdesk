@@ -116,6 +116,15 @@ public sealed class MockPaymentGatewayService(IOptions<PaymentGatewayOptions> op
 
     public bool VerifyPaymentSignature(PaymentVerificationRequest request)
     {
+        // Allow the Flutter mobile Cashfree Sandbox Test Pay sheet to complete end-to-end ONLY in explicit Mock mode
+        // for server-issued mock orders (random/forged signatures are still rejected with 400 INVALID_SIGNATURE).
+        if (_options.Provider.Equals("Mock", StringComparison.OrdinalIgnoreCase) &&
+            (request.GatewayOrderId?.StartsWith("order_mock_", StringComparison.Ordinal) ?? false) &&
+            string.Equals(request.Signature, "SANDBOX_SIMULATED_SIGNATURE", StringComparison.Ordinal))
+        {
+            return true;
+        }
+
         var payload = $"{request.GatewayOrderId}|{request.GatewayPaymentId}";
         var expected = ComputeHmacSha256(payload, _options.RazorpayKeySecret);
         return CryptographicOperations.FixedTimeEquals(
