@@ -13,7 +13,8 @@ public sealed class SystemController(
     IAppDbContext db,
     IConfiguration configuration,
     ICurrentUser currentUser,
-    IDateTimeProvider clock) : ControllerBase
+    IDateTimeProvider clock,
+    IFileStorageService fileStorage) : ControllerBase
 {
     [HttpGet("health")]
     [AllowAnonymous]
@@ -55,9 +56,14 @@ public sealed class SystemController(
                 ? "Sqlite"
                 : (configuration["Database:Provider"] ?? "Unknown");
 
+        var storageProvider = fileStorage.GetType().Name.Contains("S3", StringComparison.OrdinalIgnoreCase)
+            ? "S3 (Neon Object Storage)"
+            : "Local";
+
         return Ok(ApiResponse<object>.Ok(new
         {
             databaseProvider = activeProvider,
+            storageProvider,
             activeAcademicYear = activeYear,
             counts
         }, correlationId: currentUser.CorrelationId));

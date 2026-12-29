@@ -89,8 +89,12 @@ public sealed class MediaController(IStudyMaterialService service, IConfiguratio
 
         // The web app shows PDFs in a frame: allow framing by the app's own origins (default is DENY).
         Response.Headers.Remove(HeaderNames.XFrameOptions);
-        var origins = configuration.GetSection("Cors:AllowedOrigins").Get<string[]>() ?? [];
-        Response.Headers.ContentSecurityPolicy = "frame-ancestors 'self'" + (origins.Length > 0 ? " " + string.Join(' ', origins) : string.Empty);
+        var cfgOrigins = configuration.GetSection("Cors:AllowedOrigins").Get<string[]>() ?? [];
+        var envOrigins = (configuration["CORS_ALLOWED_ORIGINS"] ?? string.Empty)
+            .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        var frameOrigins = cfgOrigins.Concat(envOrigins).Select(o => o.TrimEnd('/')).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+        if (configuration.GetValue("Cors:AllowVercelOrigins", false)) frameOrigins.Add("https://*.vercel.app");
+        Response.Headers.ContentSecurityPolicy = "frame-ancestors 'self'" + (frameOrigins.Count > 0 ? " " + string.Join(' ', frameOrigins) : string.Empty);
         Response.Headers.CacheControl = "private, max-age=3600";
 
         if (media.Inline)

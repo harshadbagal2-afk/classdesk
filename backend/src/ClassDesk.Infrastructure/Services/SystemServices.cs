@@ -17,7 +17,28 @@ public sealed class SystemDateTimeProvider : IDateTimeProvider
 public sealed class FileStorageOptions
 {
     public const string SectionName = "Storage";
+    /// <summary>"Auto" (uses S3 when AWS_ENDPOINT_URL_S3 + credentials are configured, else Local), "S3", or "Local".</summary>
+    public string Provider { get; set; } = "Auto";
     public string LocalBasePath { get; set; } = "uploads";
+    public string S3Bucket { get; set; } = "classdesk-uploads";
+    public string? S3Endpoint { get; set; }
+    public string S3Region { get; set; } = "ap-southeast-1";
+    public string? S3AccessKeyId { get; set; }
+    public string? S3SecretAccessKey { get; set; }
+    public bool S3ForcePathStyle { get; set; } = true;
+
+    public bool ShouldUseS3()
+    {
+        var hasCreds = !string.IsNullOrWhiteSpace(S3Endpoint) &&
+                       !string.IsNullOrWhiteSpace(S3AccessKeyId) &&
+                       !string.IsNullOrWhiteSpace(S3SecretAccessKey);
+        return Provider.Trim().ToLowerInvariant() switch
+        {
+            "s3" or "neon" or "r2" => true,
+            "local" => false,
+            _ => hasCreds
+        };
+    }
 }
 
 public sealed class LocalFileStorageService(IOptions<FileStorageOptions> options) : IFileStorageService

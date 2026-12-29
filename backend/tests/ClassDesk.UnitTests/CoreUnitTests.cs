@@ -37,6 +37,24 @@ public sealed class MoneyTests
 public sealed class AuthUnitTests
 {
     [Fact]
+    public void FileStorageOptions_AutoSelectsS3OnlyWhenEndpointAndCredentialsExist()
+    {
+        var empty = new ClassDesk.Infrastructure.Services.FileStorageOptions();
+        empty.ShouldUseS3().Should().BeFalse();
+
+        var configured = new ClassDesk.Infrastructure.Services.FileStorageOptions
+        {
+            S3Endpoint = "https://example.storage.neon.tech",
+            S3AccessKeyId = "key_123",
+            S3SecretAccessKey = "secret_456"
+        };
+        configured.ShouldUseS3().Should().BeTrue();
+
+        configured.Provider = "Local";
+        configured.ShouldUseS3().Should().BeFalse();
+    }
+
+    [Fact]
     public void BcryptPasswordHasher_HashesAndVerifiesCorrectly()
     {
         var hasher = new BcryptPasswordHasher();

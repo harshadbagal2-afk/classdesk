@@ -26,3 +26,14 @@ services:
         sync: false # Set to your Vercel URL, e.g. https://classdesk.vercel.app
       - key: Payments__Provider
         value: Mock
+      # Neon Object Storage (S3-compatible) — keeps uploaded photos, homework & study materials across deploys
+      - key: STORAGE_S3_BUCKET
+        value: classdesk-uploads
+      - key: AWS_REGION
+        value: ap-southeast-1
+      - key: AWS_ENDPOINT_URL_S3
+        sync: false
+      - key: AWS_ACCESS_KEY_ID
+        sync: false
+      - key: AWS_SECRET_ACCESS_KEY
+        sync: false

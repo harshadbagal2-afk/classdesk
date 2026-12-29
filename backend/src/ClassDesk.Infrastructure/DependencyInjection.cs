@@ -115,7 +115,28 @@ public static class DependencyInjection
 
         services.AddScoped<IPasswordHasher, BcryptPasswordHasher>();
         services.AddScoped<ITokenService, JwtTokenService>();
-        services.AddSingleton<IFileStorageService, LocalFileStorageService>();
+        services.Configure<FileStorageOptions>(opts =>
+        {
+            configuration.GetSection(FileStorageOptions.SectionName).Bind(opts);
+            opts.S3Endpoint ??= configuration["AWS_ENDPOINT_URL_S3"];
+            opts.S3AccessKeyId ??= configuration["AWS_ACCESS_KEY_ID"];
+            opts.S3SecretAccessKey ??= configuration["AWS_SECRET_ACCESS_KEY"];
+            var envRegion = configuration["AWS_REGION"];
+            if (!string.IsNullOrWhiteSpace(envRegion)) opts.S3Region = envRegion;
+            var envBucket = configuration["STORAGE_S3_BUCKET"];
+            if (!string.IsNullOrWhiteSpace(envBucket)) opts.S3Bucket = envBucket;
+        });
+        services.AddSingleton<IFileStorageService>(sp =>
+        {
+            var opts = sp.GetRequiredService<Microsoft.Extensions.Options.IOptions<FileStorageOptions>>();
+            if (opts.Value.ShouldUseS3())
+            {
+                return new S3FileStorageService(
+                    opts,
+                    sp.GetRequiredService<Microsoft.Extensions.Logging.ILogger<S3FileStorageService>>());
+            }
+            return new LocalFileStorageService(opts);
+        });
         services.AddSingleton<IMediaUrlSigner, MediaUrlSigner>();
         services.AddSingleton<ISpreadsheetService, ClosedXmlSpreadsheetService>();
         services.AddSingleton<IReportCardPdfService, QuestPdfReportCardService>();
